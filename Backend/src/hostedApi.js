@@ -96,8 +96,17 @@ export function createHostedApi({ verify, getServices, origin, allowGuest = fals
         : await services.accounts.find(identity);
       if (path === '/api/auth/session') return json({ account, needsProfile: !account });
       if (!account) throw new AccountError('Complete your account setup.', 403);
-      if (feature)
-        return await runHostedFeature(feature, { request, url, services, account, bodyOf, json });
+      if (feature) {
+        const actor = identity?.testStaff === true ? { ...account, testStaff: true } : account;
+        return await runHostedFeature(feature, {
+          request,
+          url,
+          services,
+          account: actor,
+          bodyOf,
+          json,
+        });
+      }
       if (path === '/api/foods') {
         const query = url.searchParams.get('q') ?? '';
         if (query.length > 100) throw new AccountError('Use at most 100 search characters.');

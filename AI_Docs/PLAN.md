@@ -716,22 +716,22 @@ remaining-feature audit above; finish new functionality before the quality week.
 
 **Acceptance criteria**
 
-- [ ] Human approves reviewer role and publication rules; reviewer can read actual package-front/label
+- [x] Human approves reviewer role and publication rules; reviewer can read actual package-front/label
       photos, enter/check nutrition, correct, request changes, approve, or reject. Manual entry
       from the photos is the initial implementation; OCR requires separate approval.
-- [ ] Only approved records enter the reusable catalog; competing approvals/duplicate barcodes have
+- [x] Only approved records enter the reusable catalog; competing approvals/duplicate barcodes have
       defined outcomes and provenance.
-- [ ] A second synthetic account scans the approved product and logs it; past diary nutrition
+- [x] A second synthetic account scans the approved product and logs it; past diary nutrition
       remains unchanged and uploader measurements/identity are not catalog fields.
-- [ ] Use a compact review queue, stacked image/nutrition detail and explicit review actions
+- [x] Use a compact review queue, stacked image/nutrition detail and explicit review actions
       above the bottom safe area. Only permitted real actors access review; synthetic demo
       reviewer selection grants no backend privileges. Verify scan -> submit -> review -> reuse.
 - [ ] By December 5 at the latest, a submitted actual product is added from its photos to the
       catalog with serving/nutrition/source and barcode mapping; another account scans and logs it.
-- [ ] Publication atomically binds the reviewed food, serving and barcode; retries,
+- [x] Publication atomically binds the reviewed food, serving and barcode; retries,
       competing reviews and barcode conflicts cannot create duplicate or partially
       reusable records. Preserve existing diary nutrition snapshots.
-- [ ] Real request-changes/approve/reject outcomes reach the submitter's persisted
+- [x] Real request-changes/approve/reject outcomes reach the submitter's persisted
       status and existing Notifications activity. Corrections return to review;
       permitted submitters/reviewers can read the appropriate photos and feedback.
 
@@ -746,22 +746,22 @@ unfinished acceptance and must not introduce a circular dependency.
 
 **Acceptance criteria**
 
-- [ ] A working menu explicitly offers gain, lose, maintain and muscle gain. The
+- [x] A working menu explicitly offers gain, lose, maintain and muscle gain. The
       user reviews their intent and chooses the calorie comparison mode; muscle
       gain never silently implies a surplus, macro split or promised outcome.
-- [ ] Record human-approved intent-to-target behavior before implementation.
+- [x] Record human-approved intent-to-target behavior before implementation.
       Reuse the frozen Health Canada reference estimate and manual-target path.
       If distinct gain/loss recommendations or adjustments are required, obtain
       specific formula/assumption/review approval first; do not invent deficits,
       surpluses, safety limits or rates from screenshot examples.
-- [ ] Persist the approved objective and accepted calorie/macro target through a
+- [x] Persist the approved objective and accepted calorie/macro target through a
       reviewed schema/API update if needed, preserving effective dates, estimate
       source and deliberate acceptance. Existing history remains readable and
       unchanged; cancel/decline leaves the saved goal alone.
-- [ ] Selection, supported/unsupported calculator cases, unit conversion, manual
+- [x] Selection, supported/unsupported calculator cases, unit conversion, manual
       targets, review/edit/save and reload work from Preferences/Menu. Dashboard,
       daily summary and Stats consume the same saved effective goal.
-- [ ] Tests cover all four objectives, explicit muscle-gain mode choice, preserved
+- [x] Tests cover all four objectives, explicit muscle-gain mode choice, preserved
       inputs, notices, failed/repeated saves, account changes and historical goals.
       Mocks do not establish hosted functionality or professional validation.
 
@@ -772,7 +772,7 @@ unfinished acceptance and must not introduce a circular dependency.
 
 **Acceptance criteria**
 
-- [ ] Gain/lose/maintain and muscle-gain menu uses approved biological-sex/height/weight/age inputs
+- [x] Gain/lose/maintain and muscle-gain menu uses approved biological-sex/height/weight/age inputs
       and any explained activity assumptions.
 - [x] Units, conversions, validation, formula explanation, estimate review/edit/decline, and
       deliberate save work; no goal is silently accepted or shared.
@@ -827,17 +827,17 @@ layout/assistive-technology review remains in the shared quality gate.
 
 **Acceptance criteria**
 
-- [ ] Human approves discovery, request/accept/decline/remove, report routing, and schema/API rules
+- [x] Human approves discovery, request/accept/decline/remove, report routing, and schema/API rules
       before implementation.
-- [ ] Synthetic users can request/accept connections; acceptance alone shares nothing. Explicitly
+- [x] Synthetic users can request/accept connections; acceptance alone shares nothing. Explicitly
       selected goal progress can be shared and revoked.
-- [ ] Biological sex, age, body measurements, and detailed diaries remain private; removal/blocking
+- [x] Biological sex, age, body measurements, and detailed diaries remain private; removal/blocking
       stop normal subsequent comparison access.
-- [ ] Menu opens compact connection/request lists. Sharing review names audience and fields;
+- [x] Menu opens compact connection/request lists. Sharing review names audience and fields;
       pending/accepted/removed/unavailable states have readable labels. Revoke, remove, block
       and report work by touch/keyboard, including report routing and confirmation. Verify
       these behaviors with isolated synthetic demo actors as well as authenticated accounts.
-- [ ] Replace Connections' Coming Soon... content with the working requests,
+- [x] Replace Connections' Coming Soon... content with the working requests,
       accepted connections and sharing controls. The temporary page is not
       completion; public discovery, messaging and leaderboards remain out of scope.
 
@@ -863,7 +863,7 @@ layout/assistive-technology review remains in the shared quality gate.
       saving behavior.
 - [x] The visible mathematical-estimate/not-medical-advice notice is reviewed as initial product
       copy. Formal legal applicability review remains in post-Sprint-3 Plan-28.
-- [ ] Stats opens recorded nutrition and personal calendar/history; Menu's Calendar reaches
+- [x] Stats opens recorded nutrition and personal calendar/history; Menu's Calendar reaches
       the same view. Preserve the diary's selected local date, use compact month/day controls
       and stacked day details, and retain View daily summary on the diary. Synthetic fixtures
       make every calendar state testable without login.
@@ -907,17 +907,17 @@ are documented. The combined keyboard/zoom/device criterion is still unchecked.
 
 **Acceptance criteria**
 
-- [ ] User selects an accepted connection and date/month to see only selected shared daily goal
+- [x] User selects an accepted connection and date/month to see only selected shared daily goal
       progress alongside their own.
-- [ ] Each person is compared to their own historical goal with explicit local-date/timezone
+- [x] Each person is compared to their own historical goal with explicit local-date/timezone
       alignment and readable labels.
-- [ ] No-data, incomplete, no-goal, not-shared, unavailable, and met/unmet states stay distinct; no
+- [x] No-data, incomplete, no-goal, not-shared, unavailable, and met/unmet states stay distinct; no
       ranking, shame, or measurement/diary disclosure.
 - [ ] Comparison opens from Stats or an accepted connection. Stack labeled person/day details
       on phones; month/date controls, text legend, day-list alternative and bottom tabs work
       at narrow widths and 200% zoom. Test sharing/revocation and differing timezones in the
       isolated demo too.
-- [ ] Connections provides the requested own/friend progress summary and a working
+- [x] Connections provides the requested own/friend progress summary and a working
       path to the selected comparison. Every friend value is explicitly shared;
       private/no-goal/unavailable states stay neutral. Revoke/remove/block updates
       the ordinary summary/comparison flow on refresh without exposing sensitive
@@ -976,14 +976,14 @@ prerequisites for remote verification; this plan does not authorize deployment.
       reload, review and correction. Explicit 2 MiB/photo and 100 MiB total test
       caps, bounded requests, cancellation, object-URL cleanup, full-storage and
       retry behavior work; local 5 MiB uploads remain local.
-- [ ] Reconcile exact approved migration history and actual-food records,
+- [x] Reconcile exact approved migration history and actual-food records,
       including Fairlife UPC 811620022118. Preserve existing data/diary snapshots;
       never reset/reseed or transfer local private accounts, diaries or uploads.
-- [ ] After exact provider/artifact/budget approval, two isolated approved hosted
-      testers exercise saved/reloaded core and new-feature journeys, deliberate
-      barcode saves, reviewed product reuse and sharing/revocation. Record actual
+- [ ] After exact provider/artifact/budget approval, the human developer uses two isolated
+      approved hosted test accounts to exercise saved/reloaded core and new-feature journeys,
+      deliberate barcode saves, reviewed product reuse and sharing/revocation. Record actual
       results; a build or health response alone does not establish feature parity.
-- [ ] Hosted build, bundled API check and secret/static-output audit pass. Retain
+- [x] Hosted build, bundled API check and secret/static-output audit pass. Retain
       restricted internal access, stopped automatic Git deploys and Free-plan
       reserves. This is functional integration, not public-release approval or
       the later security/legal implementation.
@@ -999,18 +999,18 @@ missing from Plan-19/21/22/23; component mocks alone do not complete it.
 
 **Acceptance criteria**
 
-- [ ] Document a separate local entry using the real five-tab components for
+- [x] Document a separate local entry using the real five-tab components for
       Dashboard, daily summary/macros, objectives/goals, Stats, weight history,
       Preferences and completed review/connections/comparison journeys.
-- [ ] Use actual source-backed foods and non-personal real package/label images.
+- [x] Use actual source-backed foods and non-personal real package/label images.
       Synthetic actors/personal histories are isolated development fixtures;
       never invent foods/nutrients/photos, mutate live data or grant backend
       reviewer privileges through preview actor selection.
-- [ ] Interactive journeys cover known/unknown scans, confirmation, photo review/
+- [x] Interactive journeys cover known/unknown scans, confirmation, photo review/
       reuse, historical/no-goal and all calendar states, streaks, weight intervals,
       themes, sharing/revocation and recovery while preserving date/meal. Simulated
       detections do not count as physical-camera decoding evidence.
-- [ ] Loading/empty/error/validation/pending/success states work. Production ignores
+- [x] Loading/empty/error/validation/pending/success states work. Production ignores
       preview switches and cannot install its transport; normal authenticated
       navigation stays free of demo/filler routes.
 - [ ] Component/integration tests and a documented manual harness walkthrough pass.
@@ -1040,7 +1040,7 @@ controls, navigation or behavior must already be completed before that week.
       calendar shades, text/focus/errors, pending/disabled controls, tabs, safe
       areas and mobile keyboard. Saved appearance survives refresh/account changes
       without another account's theme or data flashing. Close Plan-23A gaps.
-- [ ] Blank/existing isolated accounts, retry/conflict/session expiry, back/refresh
+- [x] Blank/existing isolated accounts, retry/conflict/session expiry, back/refresh
       and repeated taps work. All controls reach real destinations. Connections'
       temporary Coming Soon... content is replaced when its functionality passes;
       no other filler or dead actions remain.
@@ -1056,7 +1056,7 @@ controls, navigation or behavior must already be completed before that week.
 
 **Acceptance criteria**
 
-- [ ] Accounts, search/log/edit/remove/totals, scan/manual fallback, upload/review, second-account
+- [x] Accounts, search/log/edit/remove/totals, scan/manual fallback, upload/review, second-account
       barcode reuse, goals/history, connections, and both calendars are integrated.
 - [ ] Every initial route and interaction is implemented with working navigation and data states; no
       future feature is left for Sprint 3 Week 2. Include Plan-19A daily summary,
@@ -1066,7 +1066,7 @@ controls, navigation or behavior must already be completed before that week.
       lint/test/format pass with development smoke journeys.
 - [ ] Human reviews the feature milestone by December 5; remaining defects have reproduction steps
       and owners. Freeze new feature work.
-- [ ] Toolbar, Menu, Dashboard/Stats/Track/Connections/Preferences and contextual return links reach
+- [x] Toolbar, Menu, Dashboard/Stats/Track/Connections/Preferences and contextual return links reach
       all delivered features. Maintain the November 28 no-filler gate; expose Sprint 3 routes
       only once working, and leave later operations absent until implemented.
 - [ ] The development-only demo reaches every initial non-authentication journey with synthetic
@@ -1087,12 +1087,12 @@ controls, navigation or behavior must already be completed before that week.
 
 - [ ] December 6-12 is used only to fix documented defects, add regression coverage, and verify
       implemented functionality.
-- [ ] Full synthetic-user journeys cover diary edits/totals, known/unknown scans, submissions/reuse,
+- [x] Full synthetic-user journeys cover diary edits/totals, known/unknown scans, submissions/reuse,
       goal history, connections/sharing, and comparison outcomes.
-- [ ] Failed requests, repeated saves, incomplete days, validation, camera denial, and navigation
+- [x] Failed requests, repeated saves, incomplete days, validation, camera denial, and navigation
       recovery are checked; relevant package checks pass.
 - [ ] No SECURE.md or LEGAL.md implementation or new feature is scheduled in this week.
-- [ ] Regress both demo and authenticated journeys, including date/meal preservation, browser
+- [x] Regress both demo and authenticated journeys, including date/meal preservation, browser
       back/refresh, bottom-tab transitions and retries.
 
 ### Plan-25 Final visual, accessibility, and quality checks
@@ -1108,7 +1108,7 @@ controls, navigation or behavior must already be completed before that week.
       unnecessary bundle/performance issues within existing scope.
 - [ ] HUMAN.md and STYLE_GUIDE.md functional/presentation criteria pass; later security/legal items
       are explicitly marked deferred rather than passed.
-- [ ] Record the internal Sprint 3 handoff, known defects, test evidence, and the separate post-
+- [x] Record the internal Sprint 3 handoff, known defects, test evidence, and the separate post-
       Sprint-3 backlog; do not label it public-release approval.
 - [ ] Check the implemented reference layout across scan, submission/review, goals, connections
       and calendars: 44px targets, active tabs, safe areas, sticky controls, mobile keyboard,

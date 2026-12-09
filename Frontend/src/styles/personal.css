@@ -78,7 +78,8 @@
   margin-block: var(--space-2);
 }
 .personal-panel input:not([type='checkbox']),
-.personal-panel select {
+.personal-panel select,
+.personal-panel textarea {
   display: block;
   width: 100%;
   min-height: var(--touch-target);

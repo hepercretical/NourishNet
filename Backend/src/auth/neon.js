@@ -22,9 +22,11 @@ export function neonVerifier(env = process.env, keySet) {
       const allowed = (env.NEON_TEST_EMAILS || '')
         .split(',')
         .map((email) => email.trim().toLowerCase());
-      if (!payload.email || !allowed.includes(payload.email.toLowerCase()))
+      const email = typeof payload.email === 'string' ? payload.email.toLowerCase() : '';
+      if (!email || !allowed.includes(email))
         throw new AccountError('This internal build is limited to approved testers.', 403);
-      return { issuer: payload.iss, subject: payload.sub };
+      const testStaff = email === env.MANAGED_TEST_STAFF_EMAIL?.trim().toLowerCase();
+      return { issuer: payload.iss, subject: payload.sub, ...(testStaff ? { testStaff } : {}) };
     } catch (error) {
       if (error instanceof AccountError) throw error;
       throw new AccountError('Sign in again.', 401);

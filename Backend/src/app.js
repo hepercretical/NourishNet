@@ -4,6 +4,7 @@ import { handleHealth } from './routes/health.js';
 import { accountRoutes } from './routes/accounts.js';
 import { localServices } from './services/local.js';
 import { submissionRoutes } from './routes/submissions.js';
+import { connectionRoutes } from './routes/connections.js';
 
 export function createApp({ services, origin = 'http://127.0.0.1:5173' } = {}) {
   let active = services;
@@ -13,6 +14,10 @@ export function createApp({ services, origin = 'http://127.0.0.1:5173' } = {}) {
     origin,
   });
   const handlePersonal = personalRoutes({
+    getServices: () => (active ??= localServices()),
+    origin,
+  });
+  const handleConnections = connectionRoutes({
     getServices: () => (active ??= localServices()),
     origin,
   });
@@ -32,6 +37,8 @@ export function createApp({ services, origin = 'http://127.0.0.1:5173' } = {}) {
       return;
 
     if (await handlePersonal(request, response, new URL(request.url, 'http://localhost'))) return;
+    if (await handleConnections(request, response, new URL(request.url, 'http://localhost')))
+      return;
 
     response.writeHead(404);
     response.end(JSON.stringify({ error: 'Not found' }));

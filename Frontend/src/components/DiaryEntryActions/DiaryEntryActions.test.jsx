@@ -18,7 +18,7 @@ it('validates input, previews scaled nutrition and saves a different meal with k
   await user.keyboard('{Enter}');
   expect(screen.getByRole('heading', { name: 'Edit Sample oats' })).toHaveFocus();
   const amount = screen.getByRole('textbox', { name: 'Serving amount' });
-  for (const value of ['0', '-1', '1.00001', '100000000', 'abc']) {
+  for (const value of ['0', '-1', '1.00001', '1.0000000000000001', '100000000', 'abc']) {
     await user.clear(amount);
     await user.type(amount, value);
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -26,7 +26,7 @@ it('validates input, previews scaled nutrition and saves a different meal with k
   }
   expect(onChange).not.toHaveBeenCalled();
   await user.clear(amount);
-  await user.type(amount, '0.25');
+  await user.type(amount, '0.25000');
   await user.selectOptions(screen.getByRole('combobox', { name: 'Meal' }), 'Lunch');
   expect(screen.getByText('37.5 kcal')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Save changes' }));

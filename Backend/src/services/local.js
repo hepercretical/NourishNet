@@ -8,6 +8,8 @@ import { createAuthService } from '../auth/service.js';
 import { deliverLocalMessage } from '../auth/outbox.js';
 import { submissionRepository } from '../db/submissions.js';
 import { localPhotoStore } from './localPhotos.js';
+import { reviewRepository } from '../db/reviews.js';
+import { connectionRepository } from '../db/connections.js';
 
 export function localServices(env = process.env) {
   requireSyntheticDevelopment(env);
@@ -19,6 +21,7 @@ export function localServices(env = process.env) {
   const database = createDatabase(env);
   const personal = personalRepository(database);
   const diary = diaryRepository(database);
+  const photos = localPhotoStore();
   return {
     auth: createAuthService({
       repository: accountRepository(database),
@@ -37,7 +40,9 @@ export function localServices(env = process.env) {
         return { ...day, goal: saved.goal };
       },
     },
-    submissions: submissionRepository(database, localPhotoStore()),
+    submissions: submissionRepository(database, photos),
+    reviews: reviewRepository(database, photos, env.REVIEWER_ACCOUNT_IDS),
+    connections: connectionRepository(database, env.CONNECTION_MODERATOR_IDS),
     close: () => database.end(),
   };
 }

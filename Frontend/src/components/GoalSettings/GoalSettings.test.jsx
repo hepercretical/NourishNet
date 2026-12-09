@@ -14,6 +14,8 @@ it('loads a goal, validates optional macros, then requires review before one sav
   render(<GoalSettings account={account} />);
   expect(screen.getByRole('status')).toHaveTextContent('Loading');
   await user.type(await screen.findByLabelText('Calorie target (kcal/day)'), '2000');
+  await user.selectOptions(screen.getByLabelText('Goal objective'), 'maintain');
+  await user.selectOptions(screen.getByLabelText('Calorie goal mode'), 'maintain');
   await user.selectOptions(screen.getByLabelText('Macro goal units'), 'percent');
   await user.type(screen.getByLabelText('Protein goal (%)'), '30');
   await user.click(screen.getByRole('button', { name: 'Review goal' }));
@@ -33,6 +35,7 @@ it('loads a goal, validates optional macros, then requires review before one sav
     expect.objectContaining({
       body: expect.objectContaining({
         calories: 2000,
+        objective: 'maintain',
         macros: { protein: 30, carbohydrates: 50, fat: 20 },
         provenance: { kind: 'manual' },
       }),
@@ -68,6 +71,14 @@ it('calculates only chosen supported inputs, then lets the user decline or use a
     '2726 kcal/day',
   );
   expect(screen.getByLabelText('Calorie target (kcal/day)')).toHaveValue('');
+  await user.selectOptions(screen.getByLabelText('Height unit'), 'in');
+  await user.selectOptions(screen.getByLabelText('Weight unit'), 'lb');
+  expect(Number(screen.getByLabelText('Height (in)').value)).toBeCloseTo(180 / 2.54, 5);
+  expect(Number(screen.getByLabelText('Weight (lb)').value)).toBeCloseTo(80 / 0.45359237, 5);
+  await user.click(screen.getByRole('button', { name: 'Calculate estimate' }));
+  expect(screen.getByRole('region', { name: 'Reference estimate' })).toHaveTextContent(
+    '2726 kcal/day',
+  );
   await user.click(screen.getByRole('button', { name: 'Use this reference as my draft target' }));
   expect(screen.getByLabelText('Calorie target (kcal/day)')).toHaveValue('2726');
   await user.clear(screen.getByLabelText('Age (completed years)'));
@@ -83,6 +94,8 @@ it('keeps a failed save draft and retries with the same request key', async () =
   const user = userEvent.setup();
   render(<GoalSettings account={account} />);
   await user.type(await screen.findByLabelText('Calorie target (kcal/day)'), '2100');
+  await user.selectOptions(screen.getByLabelText('Goal objective'), 'gain');
+  await user.selectOptions(screen.getByLabelText('Calorie goal mode'), 'surplus');
   await user.click(screen.getByRole('button', { name: 'Review goal' }));
   await user.click(screen.getByRole('button', { name: 'Save reviewed goal' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('choices are kept');
@@ -92,6 +105,35 @@ it('keeps a failed save draft and retries with the same request key', async () =
   expect(
     accountRequest.mock.calls.filter(([p]) => p === '/personal/goals').at(-1)[1].body.requestKey,
   ).toBe(key);
+});
+
+it('offers all four objectives and keeps the target while requiring an explicit muscle-gain comparison', async () => {
+  accountRequest.mockResolvedValue({ goal: null });
+  const user = userEvent.setup();
+  render(<GoalSettings account={account} />);
+  const objective = await screen.findByLabelText('Goal objective');
+  expect(Array.from(objective.options, ({ value }) => value)).toEqual([
+    '',
+    'gain',
+    'lose',
+    'maintain',
+    'muscle-gain',
+  ]);
+  await user.selectOptions(objective, 'lose');
+  await user.selectOptions(screen.getByLabelText('Calorie goal mode'), 'deficit');
+  await user.type(screen.getByLabelText('Calorie target (kcal/day)'), '2100');
+  await user.selectOptions(objective, 'muscle-gain');
+  expect(screen.getByLabelText('Calorie goal mode')).toHaveValue('');
+  expect(screen.getByLabelText('Calorie target (kcal/day)')).toHaveValue('2100');
+  await user.click(screen.getByRole('button', { name: 'Review goal' }));
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Choose an objective and a calorie comparison mode',
+  );
+  await user.selectOptions(screen.getByLabelText('Calorie goal mode'), 'maintain');
+  await user.click(screen.getByRole('button', { name: 'Review goal' }));
+  expect(screen.getByRole('region', { name: 'Review goal' })).toHaveTextContent('Gain muscle');
+  await user.click(screen.getByRole('button', { name: 'Cancel review' }));
+  expect(accountRequest.mock.calls.filter(([path]) => path === '/personal/goals')).toHaveLength(0);
 });
 
 it('converts existing macro values into a draft instead of losing them when units change', async () => {

@@ -4,7 +4,7 @@ export default function Button({
   pending = false,
   pendingLabel = 'Working…',
   disabled = false,
-  type = 'button',  
+  type = 'button',
   variant = 'primary',
   ...props
 }) {

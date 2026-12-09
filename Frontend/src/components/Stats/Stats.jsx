@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { usePersonal } from '../../hooks/usePersonal.js';
 import { LoadingState, ErrorState } from '../DataState/DataState.jsx';
 import WeightHistory from '../WeightHistory/WeightHistory.jsx';
-import { localToday, shiftDay, effectiveGoal, goalOutcome } from '../../../../shared/personal.js';
+import { localToday, effectiveGoal, goalOutcome } from '../../../../shared/personal.js';
 import './Stats.css';
 
 export default function Stats({ account, date, onSelectDate }) {
   const [month, setMonth] = useState(date.slice(0, 7));
   const first = `${month}-01`;
-  const next = new Date(`${first}T12:00:00Z`);
-  next.setUTCMonth(next.getUTCMonth() + 1);
-  const last = shiftDay(next.toISOString().slice(0, 10), -1);
+  const end = new Date(`${first}T12:00:00Z`);
+  end.setUTCMonth(end.getUTCMonth() + 1, 0);
+  const last = end.toISOString().slice(0, 10);
   const state = usePersonal(`stats?from=${first}&to=${last}`);
   const today = localToday(account.timeZone);
   const heading = new Intl.DateTimeFormat('en', {
@@ -22,6 +22,15 @@ export default function Stats({ account, date, onSelectDate }) {
     goals = state.data?.goals ?? [];
   const offset = new Date(`${first}T12:00:00Z`).getUTCDay();
   const length = Number(last.slice(-2));
+  const monthDays = Array.from({ length }, (_, index) => {
+    const date = `${month}-${String(index + 1).padStart(2, '0')}`;
+    const day = days.find((record) => record.date === date);
+    const outcome =
+      date > today
+        ? { state: 'future', label: 'Future day' }
+        : goalOutcome(day?.calories, day?.count, effectiveGoal(goals, date));
+    return { date, outcome };
+  });
   const cells = Array.from(
     { length: Math.ceil((offset + length) / 7) * 7 },
     (_, i) => i - offset + 1,
@@ -70,12 +79,7 @@ export default function Stats({ account, date, onSelectDate }) {
                   <tr key={week}>
                     {cells.slice(week * 7, week * 7 + 7).map((n, i) => {
                       if (n < 1 || n > length) return <td key={i} />;
-                      const when = `${month}-${String(n).padStart(2, '0')}`,
-                        day = days.find((d) => d.date === when);
-                      const outcome =
-                        when > today
-                          ? { state: 'future', label: 'Future day' }
-                          : goalOutcome(day?.calories, day?.count, effectiveGoal(goals, when));
+                      const { date: when, outcome } = monthDays[n - 1];
                       return (
                         <td key={i}>
                           <button
@@ -95,6 +99,19 @@ export default function Stats({ account, date, onSelectDate }) {
                 ))}
               </tbody>
             </table>
+            <details>
+              <summary>List calendar days</summary>
+              <ul>
+                {monthDays.map(({ date: when, outcome }) => (
+                  <li key={when}>
+                    <button type="button" onClick={() => onSelectDate(when)}>
+                      {when}
+                    </button>{' '}
+                    {outcome.label}
+                  </li>
+                ))}
+              </ul>
+            </details>
             <div className="calendar-legend" aria-label="Calendar legend">
               {['met', 'outside'].flatMap((status) =>
                 ['light', 'regular', 'dark'].map((shade) => (

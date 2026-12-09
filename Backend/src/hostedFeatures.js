@@ -1,4 +1,6 @@
 import { AccountError } from './auth/service.js';
+import { reviewRoute } from './routes/reviews.js';
+import { connectionRoute, runConnection } from './routes/connections.js';
 
 const personalMethods = {
   goals: ['GET', 'POST'],
@@ -11,6 +13,10 @@ const personalMethods = {
 
 export function hostedFeature(url) {
   const path = url.pathname;
+  const review = reviewRoute(path);
+  if (review) return review;
+  const connection = connectionRoute(path);
+  if (connection) return connection;
   if (path === '/api/foods/barcode') return { kind: 'barcode', methods: ['GET'] };
   if (path === '/api/submissions') return { kind: 'submissions', methods: ['GET', 'POST'] };
   const submission = path.match(/^\/api\/submissions\/([0-9a-f-]+)(?:\/photos\/(front|label))?$/i);
@@ -30,6 +36,16 @@ export function hostedFeature(url) {
 export async function runHostedFeature(feature, { request, url, services, account, bodyOf, json }) {
   const get = request.method === 'GET';
   const { kind, action } = feature;
+  if (kind === 'connections')
+    return json(
+      await runConnection(feature, {
+        url,
+        request,
+        repository: services.connections,
+        account,
+        bodyOf,
+      }),
+    );
   let expected = [];
   if (kind === 'barcode') expected = ['code'];
   if (kind === 'personal' && get)
@@ -39,8 +55,9 @@ export async function runHostedFeature(feature, { request, url, services, accoun
     throw new AccountError('Supply only the required query parameters.');
   if (kind === 'barcode')
     return json(await services.foods.lookupBarcode(url.searchParams.get('code')));
-  if (kind === 'submission' && feature.photo) {
-    const photo = await services.submissions.photo(account, feature.id, feature.photo);
+  if ((kind === 'submission' || kind === 'review') && feature.photo) {
+    const repository = kind === 'review' ? services.reviews : services.submissions;
+    const photo = await repository.photo(account, feature.id, feature.photo);
     return new Response(photo.bytes, {
       headers: {
         'Content-Type': photo.mime,
@@ -48,6 +65,15 @@ export async function runHostedFeature(feature, { request, url, services, accoun
         'X-Content-Type-Options': 'nosniff',
       },
     });
+  }
+  if (kind === 'review') {
+    const { reviews } = services;
+    if (!feature.id) return json(await reviews.list(account));
+    return json(
+      get
+        ? await reviews.get(account, feature.id)
+        : await reviews.decide(account, feature.id, await bodyOf(request)),
+    );
   }
   if (kind === 'submissions' || kind === 'submission') {
     if (get)

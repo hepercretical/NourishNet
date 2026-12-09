@@ -6,6 +6,7 @@ import {
   estimateEnergy,
   estimateNotice,
   formulaVersion,
+  goalObjectives,
   localToday,
   macroKeys,
   factors,
@@ -13,7 +14,8 @@ import {
 
 function GoalEditor({ goal, date, onSaved }) {
   const [calories, setCalories] = useState(goal?.calories?.toString() ?? '');
-  const [mode, setMode] = useState(goal?.mode ?? 'maintain');
+  const [objective, setObjective] = useState(goal?.objective ?? '');
+  const [mode, setMode] = useState(goal?.mode ?? '');
   const [macroMode, setMacroMode] = useState(goal?.macroMode ?? 'grams');
   const [macros, setMacros] = useState(
     Object.fromEntries(macroKeys.map((k) => [k, goal?.macros?.[k]?.toString() ?? ''])),
@@ -63,6 +65,21 @@ function GoalEditor({ goal, date, onSaved }) {
     setError('');
     setConfirmed(false);
   }
+  function changeUnit(name, unit, factor) {
+    const unitKey = `${name}Unit`;
+    if (unit === inputs[unitKey]) return;
+    const amount = Number(inputs[name]);
+    setInputs({
+      ...inputs,
+      [name]:
+        inputs[name].trim() && Number.isFinite(amount)
+          ? String(Number((amount * factor).toFixed(8)))
+          : inputs[name],
+      [unitKey]: unit,
+    });
+    setEstimate(null);
+    change();
+  }
   function convert(next = macroMode === 'grams' ? 'percent' : 'grams') {
     if (macroKeys.every((k) => macros[k] === '')) {
       setMacroMode(next);
@@ -90,6 +107,10 @@ function GoalEditor({ goal, date, onSaved }) {
   async function submit(event) {
     event.preventDefault();
     if (lock.current) return;
+    if (!objective || !mode) {
+      setError('Choose an objective and a calorie comparison mode.');
+      return;
+    }
     const any = macroKeys.some((k) => macros[k] !== '');
     if (
       !validAmount(calories) ||
@@ -122,6 +143,7 @@ function GoalEditor({ goal, date, onSaved }) {
     const value = {
       effectiveDate: date,
       calories: Number(calories),
+      objective,
       mode,
       macroMode,
       macros: any ? Object.fromEntries(macroKeys.map((k) => [k, Number(macros[k])])) : null,
@@ -235,10 +257,9 @@ function GoalEditor({ goal, date, onSaved }) {
             Height unit
             <select
               value={inputs.heightUnit}
-              onChange={(e) => {
-                setInputs({ ...inputs, height: '', heightUnit: e.target.value });
-                setEstimate(null);
-              }}
+              onChange={(e) =>
+                changeUnit('height', e.target.value, e.target.value === 'cm' ? 2.54 : 1 / 2.54)
+              }
             >
               <option value="cm">Centimeters</option>
               <option value="in">Total inches</option>
@@ -248,10 +269,13 @@ function GoalEditor({ goal, date, onSaved }) {
             Weight unit
             <select
               value={inputs.weightUnit}
-              onChange={(e) => {
-                setInputs({ ...inputs, weight: '', weightUnit: e.target.value });
-                setEstimate(null);
-              }}
+              onChange={(e) =>
+                changeUnit(
+                  'weight',
+                  e.target.value,
+                  e.target.value === 'kg' ? 0.45359237 : 1 / 0.45359237,
+                )
+              }
             >
               <option value="kg">Kilograms</option>
               <option value="lb">Pounds</option>
@@ -277,8 +301,8 @@ function GoalEditor({ goal, date, onSaved }) {
             <h2>{estimate.baseline} kcal/day reference estimate</h2>
             <p>{estimateNotice}</p>
             <p>
-              Maintain: reference only. Deficit, surplus and muscle gain: no automatic adjustment or
-              promised weight-change rate. Enter your chosen target below.
+              Use this reference as a starting point for your own target. Each objective uses the
+              same reference estimate.
             </p>
             <button
               type="button"
@@ -289,6 +313,9 @@ function GoalEditor({ goal, date, onSaved }) {
               }}
             >
               Use this reference as my draft target
+            </button>
+            <button type="button" onClick={() => setEstimate(null)}>
+              Dismiss estimate
             </button>
           </section>
         )}
@@ -304,6 +331,24 @@ function GoalEditor({ goal, date, onSaved }) {
         <p>Effective {date}. Saving creates a version; older dates retain their own targets.</p>
         <fieldset disabled={pending}>
           <legend>Personal targets</legend>
+          <label>
+            Goal objective
+            <select
+              value={objective}
+              onChange={(e) => {
+                setObjective(e.target.value);
+                setMode('');
+                change();
+              }}
+            >
+              <option value="">Choose an objective</option>
+              {Object.entries(goalObjectives).map(([value, name]) => (
+                <option key={value} value={value}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             Calorie target (kcal/day)
             <input
@@ -325,14 +370,15 @@ function GoalEditor({ goal, date, onSaved }) {
                 change();
               }}
             >
+              <option value="">Choose a comparison mode</option>
               <option value="maintain">Maintain (within 250 kcal)</option>
               <option value="deficit">Deficit (at or below target)</option>
               <option value="surplus">Surplus (at or above target)</option>
             </select>
           </label>
           <p>
-            Muscle gain can use your deliberately chosen surplus or maintain target. These labels
-            describe recorded intake against a target, not clinical outcomes.
+            Choose how to compare logged calories with your target. Your objective leaves the
+            comparison mode and calorie target up to you.
           </p>
           <label>
             Macro goal units
@@ -371,7 +417,8 @@ function GoalEditor({ goal, date, onSaved }) {
           <section aria-label="Review goal">
             <h2>Review before saving</h2>
             <p>
-              {calories} kcal/day · {mode} · {macroMode} · starts {date}
+              {goalObjectives[objective]} · {calories} kcal/day · {mode} · {macroMode} · starts{' '}
+              {date}
             </p>
             <p>{estimateNotice}</p>
             {currentVersion && (
@@ -385,6 +432,9 @@ function GoalEditor({ goal, date, onSaved }) {
                 Replace the goal for this date and retain its earlier version.
               </label>
             )}
+            <button type="button" onClick={change} disabled={pending}>
+              Cancel review
+            </button>
           </section>
         )}
         {error && <p role="alert">{error}</p>}

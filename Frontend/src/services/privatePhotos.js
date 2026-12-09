@@ -1,6 +1,6 @@
-// Only the owned, same-origin submission endpoint may receive a session token.
+// Only same-origin owner and reviewer photo routes may receive a session token.
 const photoPath =
-  /^\/api\/submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/photos\/(front|label)$/i;
+  /^\/api\/(?:submissions|reviews)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/photos\/(front|label)$/i;
 const limit = 2 * 1024 * 1024;
 import { usesGuestSession } from './guestSession.js';
 export async function loadPrivatePhoto(path, { signal } = {}) {

@@ -1,5 +1,7 @@
 import TrackHub from '../TrackHub/TrackHub.jsx';
 import Connections from '../Connections/Connections.jsx';
+import ConnectionComparison from '../ConnectionComparison/ConnectionComparison.jsx';
+import ConnectionReports from '../ConnectionReports/ConnectionReports.jsx';
 import GoalSettings from '../GoalSettings/GoalSettings.jsx';
 import PersonalSettings from '../PersonalSettings/PersonalSettings.jsx';
 import Stats from '../Stats/Stats.jsx';
@@ -11,6 +13,7 @@ import FoodSearch from '../FoodSearch/FoodSearch.jsx';
 import BarcodeScanner from '../BarcodeScanner/BarcodeScanner.jsx';
 import ProductSubmission from '../ProductSubmission/ProductSubmission.jsx';
 import Submissions from '../Submissions/Submissions.jsx';
+import CatalogReview, { ReviewAccess } from '../CatalogReview/CatalogReview.jsx';
 import Preferences from '../Preferences/Preferences.jsx';
 import { emptySubmission } from '../../utils/submissionDraft.js';
 import { submitProduct } from '../../services/submissions.js';
@@ -39,6 +42,24 @@ function initialDate(account) {
 export default function AccountTracker({ account, route, onNotice }) {
   const [date, setDate] = useState(() => initialDate(account));
   const [dateError, setDateError] = useState(false);
+  const routeMeal = route.split('/')[3];
+  const [lastMeal, setLastMeal] = useState(() => {
+    try {
+      const stored = sessionStorage.getItem(`nourishnet:diary-meal:${account.id}`);
+      return meals.includes(stored) ? stored : '';
+    } catch {
+      return '';
+    }
+  });
+  if (meals.includes(routeMeal) && routeMeal !== lastMeal) setLastMeal(routeMeal);
+  const mealForTracking = meals.includes(routeMeal) ? routeMeal : lastMeal;
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(`nourishnet:diary-meal:${account.id}`, lastMeal);
+    } catch {
+      // The current tracking session still works without browser storage.
+    }
+  }, [account.id, lastMeal]);
   useEffect(() => {
     const controller = new AbortController();
     const apply = (data) => {
@@ -122,9 +143,9 @@ export default function AccountTracker({ account, route, onNotice }) {
   const searching = route.split('/')[2] === 'search';
   const scanning = route.split('/')[2] === 'scan';
   const submitting = route.split('/')[2] === 'submissions';
-  const meal = route.split('/')[3];
+  const meal = routeMeal;
   function unknown(barcode) {
-    scanMeal.current = meals.includes(meal) ? meal : '';
+    scanMeal.current = mealForTracking;
     if (submission.barcode !== barcode) setSubmission(emptySubmission(barcode));
     window.location.assign('#/app/submissions/new');
   }
@@ -146,8 +167,13 @@ export default function AccountTracker({ account, route, onNotice }) {
     if (meal) return <PersonalSettings key={meal} page={meal} account={account} />;
     return <Preferences account={account} />;
   }
-  if (section === 'track') return <TrackHub date={date} />;
-  if (section === 'connections') return <Connections />;
+  if (section === 'track') return <TrackHub date={date} meal={mealForTracking} />;
+  if (section === 'reviews') return <CatalogReview key={meal || 'queue'} id={meal} />;
+  if (section === 'connections') {
+    if (meal === 'reports') return <ConnectionReports />;
+    if (meal) return <ConnectionComparison key={meal} id={meal} date={date} />;
+    return <Connections date={date} />;
+  }
   if (section === 'stats')
     return (
       <Stats
@@ -177,7 +203,12 @@ export default function AccountTracker({ account, route, onNotice }) {
           }}
         />
       );
-    return <Submissions key={meal || 'list'} id={meal} />;
+    return (
+      <>
+        <Submissions key={meal || 'list'} id={meal} />
+        {!meal && <ReviewAccess />}
+      </>
+    );
   }
   return (
     <>
@@ -233,13 +264,17 @@ export default function AccountTracker({ account, route, onNotice }) {
           </p>
           {scanning ? (
             <BarcodeScanner
-              key={date}
-              initialMeal={meals.includes(meal) ? meal : ''}
+              key={`${date}:${mealForTracking}`}
+              initialMeal={mealForTracking}
               onSave={save}
               onUnknown={unknown}
             />
           ) : (
-            <FoodSearch key={date} initialMeal={meals.includes(meal) ? meal : ''} onSave={save} />
+            <FoodSearch
+              key={`${date}:${mealForTracking}`}
+              initialMeal={mealForTracking}
+              onSave={save}
+            />
           )}
         </>
       ) : (

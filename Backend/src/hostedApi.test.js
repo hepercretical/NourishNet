@@ -41,6 +41,24 @@ it('requires explicit hosted guest enablement before any account is created', as
   expect((await api(request('/auth/guest', {}))).status).toBe(404);
   expect(verify).not.toHaveBeenCalled();
 });
+
+it('keeps the managed review grant server-side and leaves the second guest without it', async () => {
+  services.reviews = {
+    list: vi.fn(async (actor) => ({ canReview: !!actor.testStaff, submissions: [] })),
+  };
+  services.guestAuth = createAuthService({ repository: testRepository(), allowGuest: true });
+  verify.mockResolvedValue({ ...identity, testStaff: true });
+  api = createHostedApi({ verify, getServices: () => services, origin, allowGuest: true });
+  expect(await (await api(request('/auth/session'))).json()).toEqual({
+    account,
+    needsProfile: false,
+  });
+  expect((await (await api(request('/reviews'))).json()).canReview).toBe(true);
+  const guest = await api(request('/auth/guest', {}));
+  const guestReview = request('/reviews');
+  guestReview.headers.set('Cookie', guest.headers.get('set-cookie').split(';')[0]);
+  expect((await (await api(guestReview)).json()).canReview).toBe(false);
+});
 it('creates isolated hosted guests with private cookies, refresh and revocable logout', async () => {
   services.guestAuth = createAuthService({ repository: testRepository(), allowGuest: true });
   api = createHostedApi({ verify, getServices: () => services, origin, allowGuest: true });

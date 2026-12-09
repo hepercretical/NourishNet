@@ -44,3 +44,27 @@ it('denies authenticated users who are outside the internal tester list', async 
     status: 403,
   });
 });
+
+it('assigns test staff only to the individually configured verified managed tester', async () => {
+  const jwk = await exportJWK(keys.publicKey);
+  const staff = neonVerifier(
+    {
+      NEON_AUTH_BASE_URL: `${origin}/neondb/auth`,
+      NEON_TEST_EMAILS: 'tester@example.test,other@example.test',
+      MANAGED_TEST_STAFF_EMAIL: 'Tester@Example.test',
+    },
+    createLocalJWKSet({ keys: [{ ...jwk, kid: 'test' }] }),
+  );
+  expect(await staff(await request())).toEqual({
+    issuer: origin,
+    subject: 'test-actor',
+    testStaff: true,
+  });
+  expect(await staff(await request({ email: 'other@example.test', testStaff: true }))).toEqual({
+    issuer: origin,
+    subject: 'test-actor',
+  });
+  await expect(staff(await request({ emailVerified: false }))).rejects.toMatchObject({
+    status: 401,
+  });
+});

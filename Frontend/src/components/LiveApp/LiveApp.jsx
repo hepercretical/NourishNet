@@ -37,6 +37,7 @@ export default function LiveApp({ route }) {
       search: 'Search foods',
       scan: 'Scan a food barcode',
       submissions: 'Your product submissions',
+      reviews: 'Catalog review',
       settings:
         {
           goals: 'Daily calorie preferences',
@@ -48,7 +49,12 @@ export default function LiveApp({ route }) {
       stats: 'Stats',
       summary: 'Daily summary',
       track: 'Track food',
-      connections: 'Connections',
+      connections:
+        route.split('/')[3] === 'reports'
+          ? 'Private connection reports'
+          : route.split('/')[3]
+            ? 'Goal progress comparison'
+            : 'Connections',
     };
     const title =
       session.status === 'loading'

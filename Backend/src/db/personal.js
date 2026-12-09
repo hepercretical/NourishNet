@@ -2,7 +2,13 @@ import { createHash, randomUUID } from 'node:crypto';
 import { AccountError } from '../auth/service.js';
 import { hashPassword, verifyPassword } from '../auth/credentials.js';
 import { localDate, nutritionAmount } from './validation.js';
-import { estimateEnergy, formulaVersion, localToday, streaks } from '../../../shared/personal.js';
+import {
+  estimateEnergy,
+  formulaVersion,
+  goalObjectives,
+  localToday,
+  streaks,
+} from '../../../shared/personal.js';
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const fail = (message = 'Check your entries and try again.', status = 400) => {
@@ -45,6 +51,7 @@ export function validateGoal(body, today) {
     'provenance',
     'currentVersion',
     'requestKey',
+    ...(body && Object.hasOwn(body, 'objective') ? ['objective'] : []),
   ]);
   date(body.effectiveDate);
   if (body.effectiveDate < today) fail('Goals start today or on a future date.');
@@ -53,7 +60,8 @@ export function validateGoal(body, today) {
   identifier(body.requestKey);
   if (
     !['deficit', 'surplus', 'maintain'].includes(body.mode) ||
-    !['grams', 'percent'].includes(body.macroMode)
+    !['grams', 'percent'].includes(body.macroMode) ||
+    (Object.hasOwn(body, 'objective') && !Object.hasOwn(goalObjectives, body.objective))
   )
     fail();
   if (body.macros !== null) {
@@ -97,6 +105,7 @@ function goal(row) {
         effectiveDate: String(row.effective_date).slice(0, 10),
         calories: Number(row.calories),
         mode: row.mode,
+        ...(row.objective ? { objective: row.objective } : {}),
         macroMode: row.macro_mode,
         macros: row.macros && Object.keys(row.macros).length ? row.macros : null,
         provenance: row.provenance,
@@ -184,8 +193,8 @@ export function personalRepository(database) {
           fail('This date already has a newer goal. Reload and review before replacing it.', 409);
         const row = (
           await c.query(
-            `INSERT INTO personal_goal_versions(id,account_id,effective_date,calories,mode,macro_mode,macros,provenance,created_at)
-          VALUES($1,$2,$3::date,$4,$5,$6,$7::jsonb,$8::jsonb,clock_timestamp()) RETURNING *,effective_date::text`,
+            `INSERT INTO personal_goal_versions(id,account_id,effective_date,calories,mode,macro_mode,macros,provenance,objective,created_at)
+          VALUES($1,$2,$3::date,$4,$5,$6,$7::jsonb,$8::jsonb,$9,clock_timestamp()) RETURNING *,effective_date::text`,
             [
               randomUUID(),
               account.id,
@@ -195,6 +204,7 @@ export function personalRepository(database) {
               body.macroMode,
               JSON.stringify(body.macros ?? {}),
               JSON.stringify(body.provenance),
+              body.objective ?? null,
             ],
           )
         ).rows[0];

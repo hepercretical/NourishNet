@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: '127.0.0.1',
-    fs: { allow: ['.', '../shared'] },
+    fs: { allow: ['.', '../shared', '../Backend/catalog'] },
     port: 5173,
     strictPort: true,
     // Formatters can briefly truncate a file before rewriting it. Wait for the
