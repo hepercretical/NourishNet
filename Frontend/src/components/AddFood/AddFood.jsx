@@ -26,12 +26,6 @@ export default function AddFood({
 
   function review({ amount, meal }) {
     try {
-      if (amount >= 100000000 || !/^\d+(?:\.\d{1,4})?$/.test(String(amount))) {
-        setInvalid(
-          'Enter a smaller serving amount below 100,000,000 with at most four decimal places.',
-        );
-        return;
-      }
       const nutrients = scaleNutrition(food.nutrients, amount);
       setEntry({
         id: crypto.randomUUID(),

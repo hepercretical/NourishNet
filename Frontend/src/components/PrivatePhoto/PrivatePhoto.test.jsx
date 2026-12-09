@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, waitFor, cleanup, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PrivatePhoto from './PrivatePhoto.jsx';
 import { loadPrivatePhoto } from '../../services/privatePhotos.js';
@@ -56,4 +56,15 @@ it('aborts an obsolete photo without creating a late object URL', async () => {
   resolve(new Blob(['image']));
   await waitFor(() => expect(loadPrivatePhoto.mock.calls[0][1].signal.aborted).toBe(true));
   expect(URL.createObjectURL).not.toHaveBeenCalled();
+});
+
+it('uses the isolated preview image inline and offers retry if the image fails to decode', async () => {
+  render(<PrivatePhoto src="data:image/jpeg;base64,preview" alt="Preview label" />);
+  fireEvent.error(screen.getByRole('img', { name: 'Preview label' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Retry preview label' }));
+  expect(screen.getByRole('img', { name: 'Preview label' })).toHaveAttribute(
+    'src',
+    'data:image/jpeg;base64,preview',
+  );
+  expect(loadPrivatePhoto).not.toHaveBeenCalled();
 });

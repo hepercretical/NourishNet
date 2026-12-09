@@ -47,7 +47,14 @@
 | Daily total:                     | 11/14/2026 | 0 Hr 11 Min     |
 | Time-log review and maintenance: | 11/14/2026 | 0 Hr 08 Min     |
 | Class-reflection README:         | 11/14/2026 | 0 Hr 02 Min     |
-| Documentation protection/rules: | 11/14/2026 | 0 Hr 01 Min     |
+| Documentation protection/rules:  | 11/14/2026 | 0 Hr 01 Min     |
+| Daily total: | 12/07/2026 | 0 Hr 40 Min |
+| Plans 01?25 review and serving regression | 12/07/2026 | 0 Hr 06 Min |
+| Plans 18?22 feature implementation | 12/07/2026 | 0 Hr 11 Min |
+| Plans 23C?25 preview and quality checks | 12/07/2026 | 0 Hr 13 Min |
+| Plan 23B private rollout and verification | 12/07/2026 | 0 Hr 04 Min |
+| Plan 23B guest hotfix investigation and verification | 12/07/2026 | 0 Hr 05 Min |
+| Plan 23B guest hotfix publish and verification | 12/07/2026 | 0 Hr 01 Min |
 
 Daily total rows are subtotals, not extra time. Recorded detail rows add up to
 their daily total. Blank future-dated rows are retained and do not count as work.
@@ -115,3 +122,9 @@ This is a partial-day estimate from local assistant records; later work and any
 unrecorded human work are not included. Resume counting after the cutoff above
 when updating this day again. The historical summary table above remains a
 summary of November 9-13 only.
+
+The December 7 entry estimates recorded active assistant work on this computer through 9:44:52 PM MST. Concurrent checks are counted once. Other unrecorded local work is outside this estimate.
+
+The December 7 guest hotfix adds an estimated five active minutes on this computer through 9:52 PM MST. Approval waiting time after local verification is excluded.
+
+The approved guest hotfix publish and hosted verification add an estimated active minute on this computer.

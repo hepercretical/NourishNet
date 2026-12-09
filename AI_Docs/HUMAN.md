@@ -233,7 +233,7 @@ polish does not conflict with privacy, accessibility, or the approved scope.
 - Make calendar navigation usable by touch, keyboard, and screen readers. Offer
   a day-detail/list alternative and a text legend; never encode outcomes only as
   red/green dots. Include month boundaries, leap days, local dates, timezone
-  changes, changed goals, and two people with different timezones in review.
+  changes, changed goals, and two isolated synthetic accounts with different timezones in review.
 
 ## Additional human review evidence
 

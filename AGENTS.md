@@ -557,8 +557,8 @@ just to check documentation.
   `- Add the barcode search hook and API route.`
   `- Show the not-found submission form.`
 - Open a pull request to `main` only after `npm run lint`, `npm test`,
-  `npm run build`, and `npm run format` pass. A teammate reviews it before it is
-  merged.
+  `npm run build`, and `npm run format` pass. The human developer reviews it
+  manually before it is merged.
 - Keep `.env`, `node_modules/`, `dist/`, and local database copies out of commits.
   Stage files by name instead of using `git add .`.
 

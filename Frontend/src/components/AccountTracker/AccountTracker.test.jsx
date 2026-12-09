@@ -63,6 +63,7 @@ it('keeps an unknown-product photo draft on back navigation, then submits to the
     new File(['front'], 'front.jpg', { type: 'image/jpeg' }),
   );
   await user.click(screen.getByRole('button', { name: 'Back to scan' }));
+  expect(window.location.hash).toBe('#/app/scan/Lunch');
   view.rerender(<AccountTracker {...props} route="/app/scan" />);
   view.rerender(<AccountTracker {...props} route="/app/submissions/new" />);
   expect(screen.getByLabelText('Product name (optional)')).toHaveValue('Quaker oats 42 oz');

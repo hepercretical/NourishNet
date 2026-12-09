@@ -5,6 +5,7 @@ const simple = new Set([
   'app/stats',
   'app/track',
   'app/connections',
+  'app/connections/reports',
   'app/settings/goals',
   'app/settings/profile',
   'app/settings/notifications',
@@ -14,6 +15,7 @@ const simple = new Set([
   'app/scan',
   'app/submissions',
   'app/submissions/new',
+  'app/reviews',
   'app/settings',
   'app/login',
   'app/signup',
@@ -27,7 +29,7 @@ export function isAppRoute(route) {
   const path = route.slice(1);
   if (simple.has(path)) return true;
   if (/^app\/(?:search|scan)\/(?:Breakfast|Lunch|Dinner|Snack)$/.test(path)) return true;
-  return /^app\/submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+  return /^app\/(?:submissions|reviews|connections)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     path,
   );
 }

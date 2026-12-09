@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { AccountError } from '../auth/service.js';
 import { submissionDraft, uuidPattern } from './submissionValidation.js';
 
-function publicSubmission(row) {
+export function publicSubmission(row, collection = '/api/submissions') {
   return {
     id: row.id,
     barcode: row.gtin14,
@@ -14,8 +14,8 @@ function publicSubmission(row) {
     createdAt: new Date(row.created_at).toISOString(),
     reviewNote: row.review_note || '',
     photos: {
-      front: `/api/submissions/${row.id}/photos/front`,
-      label: `/api/submissions/${row.id}/photos/label`,
+      front: `${collection}/${row.id}/photos/front`,
+      label: `${collection}/${row.id}/photos/label`,
     },
   };
 }
@@ -154,7 +154,7 @@ export function submissionRepository(database, photos) {
             `${detailSql.replace('WHERE s.id=$1 AND s.account_id=$2', 'WHERE s.account_id=$1')} ORDER BY s.created_at DESC,s.id DESC LIMIT 50`,
             [account.id],
           )
-        ).rows.map(publicSubmission),
+        ).rows.map((row) => publicSubmission(row)),
       };
     },
     async get(account, id) {

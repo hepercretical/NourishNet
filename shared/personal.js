@@ -77,6 +77,7 @@ export function goalOutcome(calories, count, goal) {
   return {
     state: met ? 'met' : 'outside',
     shade,
+    distance: Number(distance) / 1e8,
     label: `${met ? 'Goal met' : 'Outside goal'} · ${Number(distance) / 1e8} kcal from target`,
   };
 }
@@ -114,3 +115,9 @@ export function macroEnergy(totals) {
     percent: total ? (energy[i] / total) * 100 : 0,
   }));
 }
+export const goalObjectives = {
+  gain: 'Gain weight',
+  lose: 'Lose weight',
+  maintain: 'Maintain weight',
+  'muscle-gain': 'Gain muscle',
+};

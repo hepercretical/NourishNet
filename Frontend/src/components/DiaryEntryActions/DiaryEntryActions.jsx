@@ -35,8 +35,7 @@ export default function DiaryEntryActions({ entry, onChange }) {
     setAttempted(false);
   }
   const numeric = Number(amount);
-  const valid =
-    !validateServing(amount) && numeric < 100000000 && /^\d+(?:\.\d{1,4})?$/.test(String(numeric));
+  const valid = !validateServing(amount);
   function submit(event) {
     event?.preventDefault();
     if (mode === 'edit' && !valid) {

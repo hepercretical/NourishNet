@@ -60,7 +60,7 @@ h1 {
   font-size: var(--text-lg);
   padding: var(--space-3);
   color: var(--color-on-primary);
-  background: var(--color-text);
+  background: var(--tab-surface, var(--color-text));
   line-height: 1.4;
 }
 

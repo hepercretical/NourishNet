@@ -38,6 +38,12 @@ it('shows exact calendar shades, neutral missing days, streaks and working day s
   met.focus();
   await user.keyboard('{Enter}');
   expect(selected).toHaveBeenCalledWith('2026-01-02');
+  await user.click(screen.getByText('List calendar days'));
+  const listDate = screen.getByRole('button', { name: '2026-01-03' });
+  listDate.focus();
+  await user.keyboard('{Enter}');
+  expect(selected).toHaveBeenLastCalledWith('2026-01-03');
+  expect(screen.getByText('Outside goal · 101 kcal from target')).toBeVisible();
   expect(screen.getByText('1 days')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Next month' }));
   expect(await screen.findByRole('heading', { name: 'February 2026' })).toBeVisible();

@@ -1,11 +1,15 @@
 export const meals = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
-// Form validation only; nutrition scaling and database limits belong to later plans.
 export function validateServing(value) {
   const text = String(value).trim();
-  return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) && Number.isFinite(Number(text)) && Number(text) > 0
-    ? undefined
-    : 'Enter a serving amount greater than zero, such as 1 or 1.5.';
+  const amount = Number(text);
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) || amount <= 0) {
+    return 'Enter a serving amount greater than zero, such as 1 or 1.5.';
+  }
+  const fraction = text.split('.')[1]?.replace(/0+$/, '') ?? '';
+  if (amount >= 100000000 || fraction.length > 4) {
+    return 'Enter a smaller serving amount below 100,000,000 with at most four decimal places.';
+  }
 }
 
 export function validateMeal(value) {

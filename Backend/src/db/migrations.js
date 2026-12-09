@@ -15,6 +15,8 @@ export const migrationNames = [
   '009_personal_tracking.sql',
   // Prepared hosted storage; remote application requires exact release approval.
   '010_hosted_submission_photos.sql',
+  '011_goal_objectives.sql',
+  '012_private_connection_invitations.sql',
 ];
 
 export async function loadMigration(name) {

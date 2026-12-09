@@ -130,3 +130,19 @@ it('explains the existing diary storage precision and range before saving', asyn
   await review(user);
   expect(screen.getByRole('button', { name: 'Save entry' })).toBeVisible();
 });
+
+it('keeps excess precision on the serving field even when JavaScript would round it', async () => {
+  const user = userEvent.setup();
+  render(<Flow onSave={vi.fn()} />);
+  const amount = screen.getByRole('textbox', { name: 'Serving amount' });
+  await user.clear(amount);
+  await user.paste('1.0000000000000001');
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Meal' }), 'Lunch');
+  await user.click(screen.getByRole('button', { name: 'Review entry' }));
+  expect(amount).toHaveAccessibleDescription(/at most four decimal places/);
+  await vi.waitFor(() => expect(amount).toHaveFocus());
+  await user.clear(amount);
+  await user.paste('1.25000');
+  await user.click(screen.getByRole('button', { name: 'Review entry' }));
+  expect(screen.getByText('1.25 servings × 40 g dry oats · Lunch')).toBeVisible();
+});

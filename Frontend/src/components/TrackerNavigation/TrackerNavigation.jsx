@@ -32,7 +32,7 @@ export default function TrackerNavigation({ route, children, preview = false }) 
     ['/search', '/food/', '/diary/', '/scan', '/submissions/', '/review'].some((path) =>
       route.startsWith(path),
     ) ||
-    ['/app/track', '/app/search', '/app/scan', '/app/submissions'].some((path) =>
+    ['/app/track', '/app/search', '/app/scan', '/app/submissions', '/app/reviews'].some((path) =>
       route.startsWith(path),
     );
   const preferencesActive = [

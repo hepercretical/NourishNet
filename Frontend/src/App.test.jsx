@@ -31,6 +31,7 @@ it('navigates the real five-tab app, preserves the summary day and saves a priva
       else if (path.startsWith('/api/personal/stats?'))
         data = { days: [], goals: [], streaks: { current: 0, longest: 0, ending: null } };
       else if (path.startsWith('/api/personal/weights?')) data = { weights: [], earliest: null };
+      else if (path === '/api/connections') data = { connections: [], canModerate: false };
       else if (path === '/api/personal/appearance') {
         if (options.method === 'PUT') {
           const body = JSON.parse(options.body);
@@ -54,7 +55,7 @@ it('navigates the real five-tab app, preserves the summary day and saves a priva
     await user.click(screen.getByRole('link', { name: 'Track', exact: true }));
     expect(await screen.findByRole('heading', { name: 'Track food' })).toBeVisible();
     await user.click(screen.getByRole('link', { name: 'Connections', exact: true }));
-    expect(await screen.findByText('Coming Soon...')).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Create private invitation' })).toBeVisible();
     await user.click(screen.getByRole('link', { name: 'Preferences', exact: true }));
     await user.click(await screen.findByRole('link', { name: 'Appearance' }));
     await screen.findByLabelText('Theme');

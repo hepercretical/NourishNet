@@ -8,6 +8,8 @@ import { submissionRepository } from '../db/submissions.js';
 import { hostedPhotoStore } from './hostedPhotos.js';
 import { accountRepository } from '../db/accounts.js';
 import { createAuthService } from '../auth/service.js';
+import { reviewRepository } from '../db/reviews.js';
+import { connectionRepository } from '../db/connections.js';
 
 export function hostedServices(env = process.env) {
   requireSyntheticDevelopment(env);
@@ -16,6 +18,7 @@ export function hostedServices(env = process.env) {
   const database = createDatabase(env);
   const personal = personalRepository(database);
   const diary = diaryRepository(database);
+  const photos = hostedPhotoStore(database);
   return {
     accounts: hostedAccountRepository(database),
     // Temporary guest support uses migration 006's existing private sessions.
@@ -26,7 +29,9 @@ export function hostedServices(env = process.env) {
     }),
     foods: foodRepository(database),
     personal,
-    submissions: submissionRepository(database, hostedPhotoStore(database)),
+    submissions: submissionRepository(database, photos),
+    reviews: reviewRepository(database, photos, env.REVIEWER_ACCOUNT_IDS),
+    connections: connectionRepository(database, env.CONNECTION_MODERATOR_IDS),
     diary: {
       ...diary,
       async get(account, date) {
